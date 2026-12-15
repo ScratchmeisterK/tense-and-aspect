@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verb Time Explorer</title>
+<style>
+:root{--teal:#2B8A8A;--dark:#173f40;--pale:#e6f3f2;--coral:#d9664c;--gold:#e8ad3c;--ink:#1f2b2d;--mute:#647476;--line:#d5e2e2;--bg:#f6f9f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{background:var(--dark);color:#fff;padding:18px 16px}
+.wrap{max-width:960px;margin:auto}
+h1{margin:0;font-size:1.6rem}header p{margin:2px 0 0;opacity:.8}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px}
+nav .wrap{display:flex;gap:6px;overflow-x:auto}
+button,select{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--teal)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+nav button{white-space:nowrap}
+main{padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+h2{margin:0 0 4px;font-size:1.3rem}.lead{color:var(--mute);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.lbl{font-size:.8rem;font-weight:700;color:var(--mute);min-width:64px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;fill:var(--ink)}
+.sentence{font-size:1.45rem;font-weight:700;text-align:center;margin:8px 0}
+.aux{color:var(--coral)}.verb{color:var(--teal)}
+.grid{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;margin-bottom:14px}
+.grid div{font-size:.8rem;font-weight:700;color:var(--mute);align-self:center;text-align:center}
+.grid button{padding:12px 4px;font-size:.85rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.fact{background:var(--pale);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:.78rem;color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.pick{cursor:pointer}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left}
+button.right{background:#dff2e4;border-color:#2e7d4f;color:#14492b}
+button.wrong{background:#fbe5e0;border-color:var(--coral);color:#7c2a18}
+.fb{min-height:1.5em;font-weight:600;margin-top:8px}
+.bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+@media(max-width:560px){.grid button{font-size:.72rem}.grid div{font-size:.68rem}.sentence{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Verb Time Explorer</h1><p><strong>Tense</strong> tells us <em>when</em>. <strong>Aspect</strong> tells us <em>how we see</em> the action.</p></div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main class="wrap">
+
+<section id="s0">
+<h2>The 12 forms</h2><p class="lead">Choose a box, then change the person, the verb and the sentence type.</p>
+<div class="grid" id="grid"></div>
+<div class="card">
+<div class="row" id="subj"><span class="lbl">Person</span></div>
+<div class="row" id="vb"><span class="lbl">Verb</span></div>
+<div class="row" id="mode"><span class="lbl">Type</span></div>
+<div class="sentence" id="gs" aria-live="polite"></div>
+<div id="gt"></div>
+<div class="facts" id="gf"></div>
+<div class="row" style="margin:12px 0 0"><button id="ccqBtn">Show concept questions</button></div>
+<div id="ccq" hidden></div>
+</div>
+<p class="lead"><small>Teacher note: strictly, English has two tenses (past and present). "Future" forms use <em>will</em> and other structures. The 12-box grid is a teaching convenience.</small></p>
+</section>
+
+<section id="s1">
+<h2>Time machine</h2><p class="lead">Drag NOW and watch the grammar change. <b>Simple</b> shows a repeated habit. The other aspects zoom in on one painting session, 2 pm to 5 pm.</p>
+<div class="card">
+<div id="tm"></div>
+<input type="range" id="now" min="12" max="19" step="0.5" value="15.5" aria-label="Move the time of speaking">
+<div class="row" id="asp"><span class="lbl">Aspect</span></div>
+<div class="sentence" id="ts" aria-live="polite"></div>
+<div class="fact" id="tn"></div>
+</div>
+</section>
+
+<section id="s2">
+<h2>Life line</h2><p class="lead">Is the person's life still going? Then their experiences can connect to now. Tap a moment on the line.</p>
+<div class="card">
+<div class="row" id="who"></div>
+<div class="row" id="when"></div>
+<div id="life"></div>
+<div class="sentence" id="ls" aria-live="polite">Tap a moment.</div>
+<div class="fact" id="ln"></div>
+</div>
+</section>
+
+<section id="s3">
+<h2>Spot the difference</h2><p class="lead">Two sentences, two meanings. Choose a pair, then answer the question.</p>
+<div class="row" id="pairs"></div>
+<div class="two" id="pairView"></div>
+<div class="card"><p id="pq" style="margin-top:0;font-weight:700"></p><div class="row" id="pa"></div><div class="fb" id="pf" aria-live="polite"></div></div>
+</section>
+
+<section id="s4">
+<h2>Café snapshot</h2><p class="lead">Pick a time, tap a person, then choose the best sentence.</p>
+<div class="card">
+<div class="row" id="ctime"></div>
+<div id="cafe"></div>
+<div id="cq"><p class="lead">Tap a person to start.</p></div>
+</div>
+</section>
+
+<section id="s5">
+<h2>Challenge</h2><p class="lead">Read the timeline. Which sentence matches it?</p>
+<div class="card">
+<div class="row"><span class="lbl" id="qn"></span><span id="score" style="margin-left:auto;font-weight:700"></span></div>
+<div id="qt"></div><p style="margin:4px 0 10px;font-size:.85rem;color:var(--mute);text-align:center"><span style="color:var(--teal)">●</span> one action &nbsp; <span style="color:var(--teal);font-weight:700">〰</span> action in progress &nbsp; <span style="color:#b07c14;font-weight:700">⤻</span> connected to a later point</p><div class="opts" id="qo"></div><div class="fb" id="qf" aria-live="polite"></div>
+<div class="row" style="margin-top:8px"><button id="next">Next</button></div>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const TEAL='#2B8A8A',CORAL='#d9664c',GOLD='#e8ad3c',DARK='#173f40',MUTE='#647476';
+function btn(parent,label,fn,on){const b=document.createElement('button');b.type='button';b.textContent=label;if(on)b.className='on';b.onclick=()=>{fn(b)};parent.appendChild(b);return b}
+function choose(parent,b){parent.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+function group(parent,items,current,fn){items.forEach((it,i)=>btn(parent,it,b=>{choose(parent,b);fn(i)},i===current))}
+function tap(el,fn){el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+const svg=(h,body,label)=>`<svg viewBox="0 0 800 ${h}" role="group" aria-label="${label||'diagram'}">${body}</svg>`;
+const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||17}" font-weight="${o.w||400}" style="fill:${o.c||'#1f2b2d'}">${t}</text>`;
+
+/* ---------- vector people: feet at (x,y) ---------- */
+function person(x,y,o={}){
+  const c=o.c||TEAL,skin=o.skin||'#c98f6b',hair=o.hair||'#33261f',pose=o.pose||'stand';
+  const L=(d,col,w)=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let legs=L('M-7,-40 L-11,-3',DARK,9)+L('M7,-40 L11,-3',DARK,9),arms;
+  if(pose==='sit')legs=L('M-6,-38 L16,-36 L18,-3',DARK,9)+L('M4,-38 L27,-36 L30,-3',DARK,9);
+  if(pose==='run')legs=L('M-4,-40 L-18,-22 L-30,-18',DARK,9)+L('M4,-40 L18,-24 L14,-3',DARK,9);
+  if(pose==='paint')arms=L('M-12,-70 L-20,-48',c,8)+L('M12,-70 L30,-66 L42,-78',c,8)+L('M42,-78 L52,-86','#8a5a33',3)+`<circle cx="53" cy="-87" r="4" fill="${CORAL}"/>`;
+  else if(pose==='wave')arms=L('M-12,-70 L-20,-46',c,8)+L('M12,-70 L26,-78 L28,-100',c,8);
+  else if(pose==='hold'||pose==='sit')arms=L('M-12,-70 L-10,-52 L14,-55',c,8)+L('M12,-70 L18,-56 L28,-58',c,8);
+  else if(pose==='run')arms=L('M-12,-70 L-26,-60 L-22,-46',c,8)+L('M12,-70 L24,-58 L36,-68',c,8);
+  else arms=L('M-12,-70 L-20,-46',c,8)+L('M12,-70 L20,-46',c,8);
+  return `<g transform="translate(${x},${y}) scale(${o.k||1})">${legs}<rect x="-14" y="-78" width="28" height="42" rx="11" fill="${c}"/>${arms}<circle cx="0" cy="-94" r="14" fill="${skin}"/><path d="M-15,-95 Q-14,-113 2,-111 Q17,-109 15,-93 Q8,-103 -2,-101 Q-10,-99 -15,-95Z" fill="${hair}"/><circle cx="-5" cy="-93" r="1.8" fill="#222"/><circle cx="6" cy="-93" r="1.8" fill="#222"/><path d="M-4,-87 Q1,-83 6,-87" stroke="#222" stroke-width="1.6" fill="none"/></g>`;
+}
+
+/* ---------- timeline engine ---------- */
+/* spec: {dots:[x], wave:[a,b], link:[a,b], ref:[x,label], q:bool}  x runs 0..100; NOW = 50 */
+const X=v=>40+v*7.2;
+function timeline(s){
+  let b=`<line x1="30" y1="100" x2="765" y2="100" stroke="${DARK}" stroke-width="3"/><path d="M765,92 L782,100 L765,108Z" fill="${DARK}"/>`;
+  b+=txt(70,145,'PAST',{c:MUTE,w:700,s:15})+txt(730,145,'FUTURE',{c:MUTE,w:700,s:15});
+  b+=`<line x1="${X(50)}" y1="42" x2="${X(50)}" y2="120" stroke="${CORAL}" stroke-width="3" stroke-dasharray="6 5"/>`+txt(X(50),145,'NOW',{c:CORAL,w:700});
+  if(s.ref)b+=`<line x1="${X(s.ref[0])}" y1="52" x2="${X(s.ref[0])}" y2="112" stroke="${DARK}" stroke-width="2"/>`+txt(X(s.ref[0]),130,s.ref[1],{s:14,w:700});
+  if(s.link){const[a,z]=s.link;b+=`<path d="M${X(a)},90 Q${X((a+z)/2)},18 ${X(z)},90" fill="none" stroke="${GOLD}" stroke-width="4"/><path d="M${X(z)-12},76 L${X(z)},92 L${X(z)+3},73Z" fill="${GOLD}"/>`}
+  if(s.wave){const[a,z]=s.wave;let d=`M${X(a)},100`;for(let p=X(a),u=1;p<X(z)-1;p+=16,u=-u)d+=` Q${p+8},${100-u*18} ${Math.min(p+16,X(z))},100`;b+=`<path d="${d}" fill="none" stroke="${TEAL}" stroke-width="6" stroke-linecap="round"/>`}
+  (s.dots||[]).forEach(v=>b+=`<circle cx="${X(v)}" cy="100" r="11" fill="${TEAL}" stroke="#fff" stroke-width="3"/>`);
+  if(s.act)b+=txt(X(s.act[1]),s.act[2],s.act[0],{w:700,c:'#1d6565'});
+  return svg(155,b,'timeline');
+}
+
+/* ---------- 1. the grid ---------- */
+const TENSES=['Past','Present','Future'],ASPECTS=['Simple','Continuous','Perfect','Perfect continuous'];
+const SUBJ=['I','She','He','They'];
+const VERBS=[
+ {b:'cook',s:'cooks',p:'cooked',pp:'cooked',g:'cooking',o:' dinner'},
+ {b:'study',s:'studies',p:'studied',pp:'studied',g:'studying',o:' English'},
+ {b:'run',s:'runs',p:'ran',pp:'run',g:'running',o:''},
+ {b:'write',s:'writes',p:'wrote',pp:'written',g:'writing',o:' emails'},
+ {b:'swim',s:'swims',p:'swam',pp:'swum',g:'swimming',o:''}];
+const TIMES=[['yesterday','at 8 o’clock last night','before Sam arrived','for two hours before Sam arrived'],
+ ['every day','right now','twice this week','for two hours'],
+ ['tomorrow','at 8 o’clock tomorrow night','before Sam arrives','for two hours by the time Sam arrives']];
+const SAM='Sam arrives';
+const SPECS=[
+ [{dots:[24]},{wave:[14,36],ref:[25,'8 pm']},{dots:[14],link:[14,32],ref:[32,'Sam arrived']},{wave:[8,32],link:[8,32],ref:[32,'Sam arrived']}],
+ [{dots:[14,26,38,50,62,74,86]},{wave:[40,60]},{dots:[24,38],link:[24,50]},{wave:[24,50],link:[24,50]}],
+ [{dots:[76]},{wave:[64,86],ref:[75,'8 pm']},{dots:[62],link:[62,82],ref:[82,SAM]},{wave:[58,84],link:[58,84],ref:[84,SAM]}]];
+const USE=[
+ ['A finished action at a finished time.','An action in progress at a past moment.','The earlier of two past events.','Duration up to a past moment.'],
+ ['Habits, routines and facts.','Happening now or around now; temporary.','Past actions connected to now.','Started in the past, still going (or only just stopped).'],
+ ['A prediction, promise or quick decision.','In progress at a future moment.','Finished before a future moment.','Duration up to a future moment.']];
+const FORM=[
+ ['verb + -ed (or irregular past)','was / were + verb-ing','had + past participle','had been + verb-ing'],
+ ['base verb (+ -s for he / she / it)','am / is / are + verb-ing','have / has + past participle','have / has been + verb-ing'],
+ ['will + base verb','will be + verb-ing','will have + past participle','will have been + verb-ing']];
+const CCQ=[
+ [['Is it finished?','Yes'],['Do we know when?','Yes']],
+ [['Was the action in progress at that time?','Yes'],['Do we know if it finished?','No']],
+ [['Which happened first?','The action, then Sam arrived']],
+ [['Did it start before Sam arrived?','Yes'],['Are we interested in how long?','Yes']]];
+const CCQP=[
+ [['Is this about one moment?','No, it is a routine']],
+ [['Is it in progress?','Yes'],['Is it permanent?','Not necessarily']],
+ [['Is the week over?','No'],['Could it happen again this week?','Yes']],
+ [['Did it start in the past?','Yes'],['Are we interested in how long?','Yes']]];
+const CCQF=[
+ [['Has it happened yet?','No']],
+ [['At that time, will it be starting, or in the middle?','In the middle']],
+ [['When Sam arrives, will it be finished?','Yes']],
+ [['Will it start before Sam arrives?','Yes, or it has already started'],['Are we interested in how long?','Yes']]];
+let G={t:1,a:0,s:1,v:0,m:0};
+
+function parts(t,a,s,v){
+  const V=VERBS[v],sg=s===1||s===2,aux=[];
+  if(t===2)aux.push('will');
+  const have=t===2?'have':t===0?'had':sg?'has':'have';
+  const be=t===2?'be':t===0?(s<3?'was':'were'):s===0?'am':sg?'is':'are';
+  let main;
+  if(a===0)main=t===2?V.b:t===0?V.p:sg?V.s:V.b;
+  if(a===1){aux.push(be);main=V.g}
+  if(a===2){aux.push(have);main=V.pp}
+  if(a===3){aux.push(have,'been');main=V.g}
+  return{aux,main};
+}
+function sentence(t,a,s,v,m){
+  const V=VERBS[v];let{aux,main}=parts(t,a,s,v),S=SUBJ[s];
+  if(m&&!aux.length){aux=[t===0?'did':(s===1||s===2)?'does':'do'];main=V.b}
+  const A=x=>`<span class="aux">${x}</span>`,M=`<span class="verb">${main}</span>`;
+  let when=TIMES[t][a];
+  let w;
+  if(m===0)w=[S,...aux.map(A),M];
+  else if(m===1)w=[S,A(aux[0]),A('not'),...aux.slice(1).map(A),M];
+  else w=[A(aux[0][0].toUpperCase()+aux[0].slice(1)),s?S.toLowerCase():'I',...aux.slice(1).map(A),M];
+  return w.join(' ')+V.o+' '+when+(m===2?'?':'.');
+}
+function drawGrid(){
+  const g=$('grid');g.innerHTML='<div></div>'+ASPECTS.map(a=>`<div>${a}</div>`).join('');
+  TENSES.forEach((t,i)=>{g.insertAdjacentHTML('beforeend',`<div>${t}</div>`);ASPECTS.forEach((a,j)=>{const b=btn(g,t+' '+a.toLowerCase(),()=>{G.t=i;G.a=j;drawGrid()},G.t===i&&G.a===j);b.setAttribute('aria-pressed',G.t===i&&G.a===j)})});
+  const{t,a,s,v,m}=G;
+  $('gs').innerHTML=sentence(t,a,s,v,m);
+  $('gt').innerHTML=timeline(SPECS[t][a]);
+  $('gf').innerHTML=`<div class="fact"><b>Meaning</b>${USE[t][a]}</div><div class="fact"><b>Form</b>${FORM[t][a]}</div>`+(m?'<div class="fact"><b>Watch out</b>'+(m===1?'<i>not</i> goes after the first auxiliary.':'The first auxiliary moves before the subject.')+(a===0&&t<2?' Simple forms need <i>do / does / did</i>.':'')+'</div>':'');
+  const q=[CCQ,CCQP,CCQF][t][a];
+  $('ccq').innerHTML=q.map(([x,y])=>`<details class="fact" style="margin-top:8px"><summary>${x}</summary>${y}</details>`).join('');
+}
+group($('subj'),SUBJ,G.s,i=>{G.s=i;drawGrid()});
+group($('vb'),VERBS.map(v=>v.b),0,i=>{G.v=i;drawGrid()});
+group($('mode'),['+ Positive','− Negative','? Question'],0,i=>{G.m=i;drawGrid()});
+$('ccqBtn').onclick=()=>{const c=$('ccq');c.hidden=!c.hidden;$('ccqBtn').textContent=(c.hidden?'Show':'Hide')+' concept questions'};
+
+/* ---------- 2. time machine ---------- */
+let asp=1;
+const clock=h=>{const m=h%1?':30':'',n=Math.floor(h);return(n>12?n-12:n)+m+' pm'};
+function drawHabit(n){
+  const x=h=>80+(h-12)*92,i=n<14?0:n<=17?1:2,month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+  let b=person(545,150,{pose:i===1?'paint':'stand',c:CORAL})+`<rect x="610" y="15" width="100" height="80" rx="4" fill="#fff" stroke="#8a5a33" stroke-width="6"/><path d="M625,95 L605,150 M695,95 L715,150" stroke="#8a5a33" stroke-width="5"/>`;
+  b+=txt(250,60,['Not a habit yet','Her Monday habit','The habit has ended'][i],{s:28,w:700,c:TEAL})+txt(250,90,'Each dot = a Monday painting session',{s:16,c:MUTE});
+  b+=`<line x1="60" y1="200" x2="740" y2="200" stroke="${DARK}" stroke-width="3"/>`;
+  for(let h=14;h<=17;h+=.5)b+=`<circle cx="${x(h)}" cy="200" r="10" fill="${h<=n?TEAL:'#fff'}" stroke="${TEAL}" stroke-width="3"/>`;
+  month.forEach((m,k)=>b+=txt(x(12+k),232,m,{s:15,c:MUTE}));
+  b+=`<line x1="${x(n)}" y1="170" x2="${x(n)}" y2="215" stroke="${CORAL}" stroke-width="4"/>`+txt(x(n),165,'NOW',{c:CORAL,w:700});
+  $('tm').innerHTML=svg(245,b,'Mia’s repeated Monday painting class');
+  const[sen,note]=[['Mia will paint every Monday.','The whole routine is still in the future.'],
+    ['Mia paints every Monday.','A habit: the action repeats. Move NOW between the dots. She may not be painting at this moment, but the sentence is still true.'],
+    ['Mia painted every Monday.','The routine is over. We can also say “Mia used to paint every Monday.”']][i];
+  $('ts').textContent=sen;$('tn').innerHTML=`<b>Simple · repeated action</b>${note}`;
+}
+function drawTM(){
+  const n=+$('now').value,x=h=>80+(h-12)*92;
+  if(asp===0)return drawHabit(n);
+  const done=Math.max(0,Math.min(1,(n-14)/3));
+  let b=`<rect x="610" y="15" width="100" height="80" rx="4" fill="#fff" stroke="#8a5a33" stroke-width="6"/><path d="M625,95 L605,150 M695,95 L715,150" stroke="#8a5a33" stroke-width="5"/>`;
+  if(done>0)b+=`<circle cx="685" cy="37" r="12" fill="${GOLD}"/>`;
+  if(done>.33)b+=`<path d="M614,91 L647,50 L680,91Z" fill="${TEAL}"/>`;
+  if(done>.66)b+=`<path d="M650,91 L678,62 L706,91Z" fill="${DARK}"/>`;
+  b+=person(545,150,{pose:n>=14&&n<17?'paint':n>=17?'wave':'stand',c:CORAL});
+  b+=txt(250,60,n<14?'Not started yet':n<17?'Painting…':'Finished!',{s:28,w:700,c:TEAL});
+  b+=`<line x1="60" y1="200" x2="740" y2="200" stroke="${DARK}" stroke-width="3"/><rect x="${x(14)}" y="190" width="${x(17)-x(14)}" height="20" rx="10" fill="${TEAL}" opacity=".35"/>`;
+  if(n>14)b+=`<rect x="${x(14)}" y="190" width="${x(Math.min(n,17))-x(14)}" height="20" rx="10" fill="${TEAL}"/>`;
+  for(let h=12;h<=19;h++)b+=txt(x(h),232,clock(h),{s:15,c:MUTE});
+  b+=`<line x1="${x(n)}" y1="170" x2="${x(n)}" y2="215" stroke="${CORAL}" stroke-width="5"/>`+txt(x(n),165,'NOW',{c:CORAL,w:700});
+  $('tm').innerHTML=svg(245,b,'Mia painting, time of speaking '+clock(n));
+  const phase=n<14?0:n===14?1:n<17?2:n===17?3:4;
+  const d=n-14,hrs=v=>v===.5?'half an hour':v===1?'an hour':v===1.5?'an hour and a half':(v%1?Math.floor(v)+' and a half':v)+' hours';
+  const R=[
+   [['Mia will be painting at 3.','We look ahead into the middle of the action.'],['Mia will have finished the picture by 5.','We look ahead to a point where it is complete.'],['By 5, Mia will have been painting for three hours.','We look ahead and measure the duration.']],
+   [['Mia is starting to paint.','The action is just opening up.'],['Mia has just started painting.','The start is past; its result matters now.'],['Too early: there is no duration to measure yet.','Perfect continuous needs some time to have passed.']],
+   [['Mia is painting a picture.','We are inside the action.'],['Mia has painted part of the picture.','We count what is complete up to now.'],[`Mia has been painting for ${hrs(d)}.`,'We measure the duration up to now.']],
+   [['Mia is finishing her picture.','The last moments of the action.'],['Mia has finished her picture.','Complete, with a result we can see now.'],['Mia has been painting for three hours.','The activity has only just stopped.']],
+   [[`Mia was painting at 3.`,'We look back into the middle of the action.'],['Mia has painted a picture.','The result matters now. No exact time.'],['Mia had been painting for three hours when she stopped.','We measure duration up to a past point.']]];
+  const[s,note]=R[phase][asp-1];
+  $('ts').textContent=s;$('tn').innerHTML=`<b>NOW = ${clock(n)} · ${ASPECTS[asp]}</b>${note}`;
+}
+group($('asp'),ASPECTS,asp,i=>{asp=i;drawTM()});$('now').oninput=drawTM;
+
+/* ---------- 3. life line ---------- */
+const PEOPLE=[
+ {n:'Mia (born 1996)',name:'Mia',born:1996,end:2026,alive:true,events:[[2002,'learn to swim','learned to swim','learned to swim'],[2008,'break an arm','broke her arm','broken her arm'],[2015,'visit Japan','visited Japan','visited Japan'],[2024,'try surfing','tried surfing','tried surfing']]},
+ {n:'Leo (1930–2010)',name:'Leo',born:1930,end:2010,alive:false,events:[[1938,'learn to fish','learned to fish'],[1955,'build a boat','built a boat'],[1970,'open a shop','opened a shop'],[1998,'visit Italy','visited Italy']]}];
+let P=0,exact=false,ev=null;
+function drawLife(){
+  const p=PEOPLE[P],span=p.end-p.born,x=y=>90+(y-p.born)/span*610;
+  let b=`<line x1="90" y1="150" x2="700" y2="150" stroke="${p.alive?TEAL:MUTE}" stroke-width="8" stroke-linecap="round"/>`;
+  b+=txt(90,185,'born '+p.born,{s:15});
+  b+=p.alive?`<path d="M705,138 L730,150 L705,162Z" fill="${CORAL}"/>`+txt(715,185,'NOW · still alive',{c:CORAL,w:700,s:15})+person(750,145,{c:CORAL,pose:'wave',k:.9})
+    :``+person(708,128,{c:MUTE,pose:'stand',hair:'#c4c4c4',skin:'#e0b08c',k:.9})+`<g fill="none" stroke="#333" stroke-width="1.2"><circle cx="703.5" cy="44.3" r="4"/><circle cx="713.5" cy="44.3" r="4"/></g>`+`<line x1="700" y1="134" x2="700" y2="166" stroke="${DARK}" stroke-width="6"/>`+txt(700,185,'died '+p.end,{s:15})+txt(775,185,'now',{s:13,c:CORAL})+`<line x1="775" y1="135" x2="775" y2="165" stroke="${CORAL}" stroke-width="3" stroke-dasharray="4 3"/>`;
+  p.events.forEach((e,i)=>{const cx=x(e[0]),on=ev===i;
+    b+=`<g class="pick" tabindex="0" role="button" aria-label="${e[1]}" data-i="${i}"><rect x="${cx-70}" y="${i%2?62:12}" width="140" height="34" rx="17" fill="${on?TEAL:'#e6f3f2'}"/>${txt(cx,i%2?84:34,e[1],{s:15,c:on?'#fff':DARK,w:700})}<line x1="${cx}" y1="${i%2?96:46}" x2="${cx}" y2="142" stroke="${TEAL}" stroke-width="2"/><circle cx="${cx}" cy="150" r="10" fill="#fff" stroke="${TEAL}" stroke-width="4"/>${on&&exact?txt(cx,213,e[0],{w:700,c:TEAL}):''}</g>`;
+    if(on&&p.alive&&!exact)b+=`<path d="M${cx},160 Q${(cx+700)/2},235 700,162" fill="none" stroke="${GOLD}" stroke-width="4"/>`});
+  $('life').innerHTML=svg(220,b,'life line of '+p.name);
+  $('life').querySelectorAll('[data-i]').forEach(g=>tap(g,()=>{ev=+g.dataset.i;drawLife();$('life').querySelector(`[data-i="${ev}"]`).focus()}));
+  if(ev===null){$('ls').textContent='Tap a moment.';$('ln').innerHTML=p.alive?'<b>Think</b>Is Mia’s life finished? Can she still have new experiences?':'<b>Think</b>Is Leo’s life finished? Can he have new experiences?';return}
+  const e=p.events[ev];
+  let s,n;
+  if(!p.alive){s=`${p.name} ${e[2]}${exact?' in '+e[0]:''}.`;n='His life is finished, so there is no link to now: <i>past simple</i>.'}
+  else if(exact){s=`${p.name} ${e[2]} in ${e[0]}.`;n='A finished time is named, so we use <i>past simple</i>.'}
+  else{s=`${p.name} has ${e[3]}.`;n='No time is named and her life is still going: <i>present perfect</i>. The experience belongs to her life up to now.'}
+  $('ls').textContent=s;$('ln').innerHTML='<b>Why?</b>'+n;
+}
+group($('who'),PEOPLE.map(p=>p.n),0,i=>{P=i;ev=null;drawLife()});
+group($('when'),['Don’t say when','Say when'],0,i=>{exact=!!i;drawLife()});
+
+/* ---------- 4. contrasts ---------- */
+const PAIRS=[
+ {n:'Past simple / Present perfect',a:['I lived in Perth for five years.',{wave:[10,34]}],b:['I have lived in Perth for five years.',{wave:[22,50],link:[22,50]}],q:'Which speaker still lives in Perth?',k:1,why:'Present perfect stretches up to NOW. Past simple puts the five years in a closed past.'},
+ {n:'Present simple / continuous',a:['She works in a café.',{dots:[14,26,38,50,62,74,86]}],b:['She is working in a café this month.',{wave:[36,66]}],q:'Which job sounds temporary?',k:1,why:'Continuous frames the situation as temporary.'},
+ {n:'Past continuous / simple',a:['When he called, I was cooking.',{wave:[16,40],ref:[28,'he called']}],b:['When he called, I cooked.',{dots:[36],ref:[25,'he called']}],q:'In which sentence did the cooking start before the call?',k:0,why:'Past continuous: already in progress. Past simple: the cooking followed the call.'},
+ {n:'Past perfect / Past simple',a:['When we arrived, the film had started.',{dots:[14],link:[14,32],ref:[32,'we arrived']}],b:['When we arrived, the film started.',{dots:[36],ref:[28,'we arrived']}],q:'In which sentence did we miss the beginning?',k:0,why:'Past perfect puts the start before our arrival.'},
+ {n:'Perfect / Perfect continuous',a:['I have painted the kitchen.',{dots:[34],link:[34,50]}],b:['I have been painting the kitchen.',{wave:[28,50],link:[28,50]}],q:'Which one tells us the kitchen is finished?',k:0,why:'Perfect simple highlights the result. Perfect continuous highlights the activity, which may be unfinished.'},
+ {n:'Will / Going to',a:['The phone’s ringing. I’ll get it.',{dots:[58]}],b:['I’m going to visit Japan next year.',{dots:[80],link:[50,80]}],q:'Which was decided before the moment of speaking?',k:1,why:'"Going to" shows an existing plan. "Will" shows a decision made as we speak.'}];
+function drawPair(i){
+  const p=PAIRS[i];
+  $('pairView').innerHTML=['a','b'].map((k,j)=>`<div class="card"><b>${'AB'[j]}. ${p[k][0]}</b>${timeline(p[k][1])}</div>`).join('');
+  $('pq').textContent=p.q;$('pa').innerHTML='';$('pf').textContent='';
+  ['Sentence A','Sentence B'].forEach((l,j)=>btn($('pa'),l,b=>{$('pa').querySelectorAll('button').forEach(x=>x.className='');b.className=j===p.k?'right':'wrong';$('pf').textContent=j===p.k?'✓ '+p.why:'Look at the two timelines again.'}));
+}
+group($('pairs'),PAIRS.map(p=>p.n),0,drawPair);
+
+/* ---------- 5. café ---------- */
+const CAFE=[
+ {n:'Ana',c:CORAL,pose:'sit',item:'📖',does:['was reading','is reading','will be reading'],bad:[['reads','reads','reads'],['has read','has read','has read']]},
+ {n:'Ben',c:TEAL,pose:'hold',item:'☕',does:['was drinking coffee','is drinking coffee','will be drinking coffee'],bad:[['drinks coffee','drinks coffee','drinks coffee'],['has drunk coffee','has drunk coffee','has drunk coffee']]},
+ {n:'Caz',c:'#7a5ca8',pose:'wave',item:'👋',does:['was waving','is waving','will be waving'],bad:[['waves','waves','waves'],['has waved','has waved','has waved']]},
+ {n:'Dev',c:GOLD,pose:'stand',item:'💭',state:true,does:['wanted a muffin','wants a muffin','will want a muffin'],bad:[['was wanting a muffin','is wanting a muffin','will be wanting muffin'],['has want a muffin','is want a muffin','will wants a muffin']]}];
+const CT=[['Yesterday, 3 pm','At 3 pm yesterday,'],['Right now','Right now,'],['Tomorrow, 3 pm','At 3 pm tomorrow,']];
+let ct=1,cp=null;
+function muffinBubble(x){
+  return `<g transform="translate(${x},0)" stroke="${DARK}" stroke-width="2" fill="#fff"><circle cx="18" cy="108" r="3"/><circle cx="24" cy="100" r="5"/><ellipse cx="47" cy="78" rx="29" ry="24"/><path d="M35,80 L39,95 L55,95 L59,80Z" fill="${CORAL}"/><path d="M44,82 L45,94 M50,82 L49,94" fill="none" stroke-width="1.2"/><path d="M33,81 Q28,71 38,69 Q40,60 47,61 Q56,60 57,69 Q66,71 61,81Z" fill="#c8843f"/><g fill="#5a3418" stroke="none"><circle cx="40" cy="74" r="2"/><circle cx="48" cy="68" r="2"/><circle cx="54" cy="76" r="2"/></g></g>`;
+}
+function drawCafe(){
+  let b=`<rect x="0" y="0" width="800" height="200" rx="12" fill="#eef5f4"/><rect y="178" width="800" height="22" fill="#d9c7ae"/><rect x="320" y="14" width="160" height="34" rx="6" fill="${DARK}"/>`+txt(400,37,CT[ct][0],{c:'#fff',w:700,s:16});
+  CAFE.forEach((p,i)=>{const x=100+i*195;
+    b+=`<g class="pick" tabindex="0" role="button" aria-label="${p.n}" data-i="${i}"><rect x="${x-70}" y="52" width="150" height="145" rx="12" fill="${cp===i?'#fff':'transparent'}" stroke="${cp===i?TEAL:'none'}" stroke-width="3"/>`;
+    if(p.pose==='sit')b+=`<rect x="${x-18}" y="140" width="30" height="8" fill="#8a5a33"/><rect x="${x-18}" y="100" width="7" height="78" fill="#8a5a33"/>`;
+    b+=`<g class="${cp===i?'bob':''}">${person(x,180,{c:p.c,pose:p.pose,hair:['#33261f','#6b4226','#111','#8a5a33'][i],skin:['#c98f6b','#e8b996','#8d5a3b','#f0c7a4'][i]})}${p.item==='💭'?muffinBubble(x):`<text x="${x+40}" y="125" font-size="30">${p.item}</text>`}</g>${txt(x+45,190,p.n,{w:700,s:15})}</g>`});
+  $('cafe').innerHTML=svg(200,b,'café with four people');
+  $('cafe').querySelectorAll('[data-i]').forEach(g=>tap(g,()=>{cp=+g.dataset.i;drawCafe()}));
+  if(cp===null)return;
+  const p=CAFE[cp],q=$('cq');
+  const opts=[[p.does[ct],true],[p.bad[0][ct],false],[p.bad[1][ct],false]];
+  const r=(cp+ct)%3;const order=opts.slice(r).concat(opts.slice(0,r));
+  q.innerHTML='<div class="opts"></div><div class="fb" aria-live="polite"></div>';
+  order.forEach(([t,ok])=>btn(q.firstChild,`${CT[ct][1]} ${p.n} ${t}.`,b=>{q.querySelectorAll('button').forEach(x=>x.className='');b.className=ok?'right':'wrong';
+    q.lastChild.textContent=ok?(p.state?'✓ "Want" is a state verb, so here we use a simple form.':'✓ The action is in progress at that moment: continuous.'):(p.state?'Think: is "want" an action or a state?':'Think: we are looking at the middle of the action.')}));
+}
+group($('ctime'),CT.map(c=>c[0]),ct,i=>{ct=i;drawCafe()});
+
+/* ---------- 6. challenge ---------- */
+const QS=[
+ [{wave:[24,50],link:[24,50],act:['wait',37,130]},['I have been waiting.','I was waiting.','I will wait.'],'The activity runs from the past up to NOW.'],
+ [{dots:[14],link:[14,34],ref:[34,'Jo phoned'],act:['leave',14,130]},['I left when Jo phoned.','I had left before Jo phoned.','I have left.'],'The leaving comes before another past moment.',1],
+ [{wave:[62,88],ref:[75,'noon'],act:['fly',68,72]},['At noon I will fly.','At noon I will have flown.','At noon I will be flying.'],'In progress at a future moment.',2],
+ [{dots:[14,26,38,50,62,74,86],act:['walk to class',32,72]},['I walk to class.','I am walking to class.','I have walked to class.'],'A repeated routine.',0],
+ [{dots:[22],ref:[22,'last year'],act:['meet her',22,40]},['I have met her.','I met her last year.','I was meeting her.'],'The timeline shows a finished time, last year, so we use past simple.',1,'Look at the timeline: a finished time is marked. Can we use the present perfect with it?'],
+ [{dots:[62],link:[62,82],ref:[82,'Friday'],act:['finish',62,130]},['I will finish on Friday.','I will have finished before Friday.','I have finished.'],'Complete before a future point.',1],
+ [{wave:[14,38],ref:[27,'the alarm'],act:['sleep',17,72]},['I slept after the alarm.','I had slept.','I was sleeping when the alarm went off.'],'Already in progress when something else happened.',2],
+ [{wave:[40,60],act:['study online (for now)',35,72]},['I study online.','I am studying online these days.','I studied online.'],'A temporary situation around NOW.',1]];
+let qi=0,score=0,tried=false;
+function drawQ(){
+  if(qi>=QS.length){$('qn').textContent='Finished';$('qt').innerHTML=svg(150,person(400,135,{pose:'wave',k:1.2,c:TEAL}));$('qo').innerHTML='';$('qf').textContent=`You got ${score} of ${QS.length} on the first try.`;$('next').textContent='Play again';$('score').textContent='';return}
+  const[spec,o,,ans=0]=QS[qi];tried=false;
+  $('qn').textContent=`${qi+1} / ${QS.length}`;$('score').textContent='Score '+score;$('qt').innerHTML=timeline(spec);$('qf').textContent='';$('qo').innerHTML='';$('next').textContent='Skip';
+  o.forEach((t,j)=>btn($('qo'),t,b=>{if($('qo').querySelector('.right'))return;
+    if(j===ans){b.className='right';if(!tried)score++;$('qf').textContent='✓ '+QS[qi][2];$('score').textContent='Score '+score;$('next').textContent='Next'}
+    else{b.className='wrong';tried=true;$('qf').textContent=QS[qi][4]||'Not quite. Check where the action sits compared with NOW and any time marked.'}}));
+}
+$('next').onclick=()=>{if(qi>=QS.length){qi=0;score=0}else qi++;drawQ()};
+
+/* ---------- nav ---------- */
+group($('nav'),['12 forms','Time machine','Life line','Spot the difference','Café','Challenge'],0,i=>{document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i===j));scrollTo(0,0)});
+$('s0').classList.add('on');
+drawGrid();drawTM();drawLife();drawPair(0);drawCafe();drawQ();
+</script>
+</body>
+</html>
